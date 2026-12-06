@@ -147,3 +147,36 @@ npm run tauri dev
 ## License
 
 License not yet selected. Choose a license before publishing or accepting external contributions.
+
+
+## First implementation: Dorei Island + Rust Core
+
+The first desktop foundation is in `apps/desktop/`.
+
+### Run on Windows
+
+From the repository root:
+
+```powershell
+cd apps/desktop
+npm install
+npm run tauri dev
+```
+
+### Build a desktop bundle
+
+```powershell
+npm run tauri build
+```
+
+### Implemented in this foundation
+
+- Tauri 2 desktop shell with a transparent, always-on-top window.
+- React + TypeScript Dorei Island with animated expand/collapse.
+- Rust command exposed through Tauri IPC.
+- CPU usage, RAM usage, process count and uptime via `sysinfo`.
+- Basic Rust unit test for system metrics.
+
+GPU telemetry, disk/network metrics, automation, voice and device connectivity remain future implementation work.
+
+For detailed desktop setup instructions, see [apps/desktop/README.md](apps/desktop/README.md).

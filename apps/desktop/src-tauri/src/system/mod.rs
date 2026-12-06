@@ -1,5 +1,8 @@
 use serde::Serialize;
+use std::sync::{Mutex, OnceLock};
 use sysinfo::System;
+
+static SYSTEM: OnceLock<Mutex<System>> = OnceLock::new();
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SystemMetrics {
@@ -10,11 +13,11 @@ pub struct SystemMetrics {
     pub uptime_seconds: u64,
 }
 
-/// Collect a fresh snapshot of basic host metrics.
-///
-/// Memory values are reported in bytes. CPU utilization is a percentage.
+/// Collect a snapshot using a persistent sampler so CPU utilization is
+/// calculated across refreshes rather than from a newly-created System.
 pub fn collect_metrics() -> Result<SystemMetrics, String> {
-    let mut system = System::new_all();
+    let system = SYSTEM.get_or_init(|| Mutex::new(System::new_all()));
+    let mut system = system.lock().map_err(|error| error.to_string())?;
     system.refresh_all();
 
     Ok(SystemMetrics {

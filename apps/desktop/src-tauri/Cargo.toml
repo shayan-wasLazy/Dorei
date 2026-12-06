@@ -1,0 +1,18 @@
+[package]
+name = "dorei-desktop"
+version = "0.1.0"
+description = "Dorei desktop companion"
+authors = ["Dorei"]
+edition = "2021"
+
+[lib]
+name = "dorei_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+sysinfo = "0.33"

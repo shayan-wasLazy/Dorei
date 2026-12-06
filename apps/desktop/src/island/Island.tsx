@@ -81,7 +81,7 @@ export function Island() {
 
               <article className="metric-card memory-card">
                 <div className="metric-topline"><span>MEMORY</span><span className="metric-symbol">▤</span></div>
-                <div className="metric-value">{available ? `${memoryUsed} <small>GB</small>` : "--"}</div>
+                <div className="metric-value">{available ? <>{memoryUsed} <small>GB</small></> : "--"}</div>
                 <div className="metric-track"><span style={{ width: `${Math.min(memoryPercent, 100)}%` }} /></div>
                 <small>{available ? `of ${memoryTotal} GB total` : "Waiting for system data"}</small>
               </article>

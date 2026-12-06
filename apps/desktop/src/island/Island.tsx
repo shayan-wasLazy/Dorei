@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { invoke } from "@tauri-apps/api/core";
+import { DOREI_MASCOT_SRC } from "../assets/mascot";
 import { useSystemMetrics } from "../hooks/useSystemMetrics";
 
 function formatUptime(seconds: number) {
@@ -23,43 +24,67 @@ export function Island() {
     setExpanded(next);
     void invoke("set_island_expanded", { expanded: next }).catch((error) => {
       console.error("Unable to resize Dorei Island:", error);
+      setExpanded(!next);
     });
   };
 
   return (
     <motion.section
       className={`island ${expanded ? "island-expanded" : "island-collapsed"}`}
-      initial={false}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.18 }}
+      layout
+      transition={{
+        layout: { type: "spring", stiffness: 285, damping: 30, mass: 0.78 }
+      }}
     >
-      <button
-        className="island-trigger"
+      <motion.button
+        className={`island-trigger ${expanded ? "island-trigger-expanded" : "island-trigger-collapsed"}`}
         onClick={toggleIsland}
         aria-expanded={expanded}
-        aria-label={expanded ? "Collapse Dorei Island" : "Expand Dorei Island"}
+        aria-label={expanded ? "Collapse Dorei Island" : "Open Dorei Island"}
         data-tauri-drag-region
+        whileHover={{ scale: expanded ? 1 : 1.025 }}
+        whileTap={{ scale: 0.965 }}
+        transition={{ type: "spring", stiffness: 420, damping: 28 }}
       >
-        <span className="brand-mark">d</span>
-        <span className="brand-copy">
-          <span className="island-title">dorei</span>
-          <span className="live-indicator" />
-        </span>
-        <span className="trigger-spacer" />
-        <span className="quick-stat"><span>CPU</span><strong>{available ? `${cpu}%` : "--"}</strong></span>
-        <span className="quick-divider" />
-        <span className="quick-stat"><span>RAM</span><strong>{available ? `${memoryUsed} GB` : "--"}</strong></span>
-        <span className={`chevron ${expanded ? "chevron-up" : ""}`}>⌄</span>
-      </button>
+        {!expanded ? (
+          <span className="mascot-notch-frame">
+            <motion.img
+              src={DOREI_MASCOT_SRC}
+              alt="Dorei mascot"
+              className="mascot-notch-image"
+              draggable={false}
+              initial={{ y: -7, opacity: 0.65 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 250, damping: 18 }}
+            />
+            <span className="notch-bottom-glow" />
+          </span>
+        ) : (
+          <>
+            <span className="brand-mark">
+              <img src={DOREI_MASCOT_SRC} alt="" draggable={false} />
+            </span>
+            <span className="brand-copy">
+              <span className="island-title">dorei</span>
+              <span className="live-indicator" />
+            </span>
+            <span className="trigger-spacer" />
+            <span className="quick-stat"><span>CPU</span><strong>{available ? `${cpu}%` : "--"}</strong></span>
+            <span className="quick-divider" />
+            <span className="quick-stat"><span>RAM</span><strong>{available ? `${memoryUsed} GB` : "--"}</strong></span>
+            <span className="chevron chevron-up">⌄</span>
+          </>
+        )}
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
             className="island-content"
-            initial={{ opacity: 0, y: -8, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -5, scale: 0.99 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            initial={{ opacity: 0, y: -10, scale: 0.985, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -7, scale: 0.99, filter: "blur(3px)" }}
+            transition={{ type: "spring", stiffness: 330, damping: 30, mass: 0.72 }}
           >
             <div className="panel-heading">
               <div>
